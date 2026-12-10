@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DreamVault — Send Memories Through Time</title>
+<meta name="description" content="Seal memories in an encrypted digital vault. Choose a future date. Let your future self unlock it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0908;
+  --bg2:#111009;
+  --bg3:#161410;
+  --surface:#1a1714;
+  --surface2:#201d19;
+  --border:rgba(255,255,255,0.07);
+  --border2:rgba(255,255,255,0.12);
+  --text:#f0ece4;
+  --text2:rgba(240,236,228,0.55);
+  --text3:rgba(240,236,228,0.3);
+  --gold:#c9a84c;
+  --gold2:#e8c96a;
+  --gold-dim:rgba(201,168,76,0.15);
+  --gold-dim2:rgba(201,168,76,0.08);
+  --radius:6px;
+  --radius-lg:12px;
+  --radius-xl:20px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:16px;line-height:1.6;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font-family:inherit}
+img{max-width:100%}
+.playfair{font-family:'Playfair Display',serif}
+.container{max-width:1080px;margin:0 auto;padding:0 32px}
+.container-sm{max-width:720px;margin:0 auto;padding:0 32px}
+
+/* ─── SCROLL PROGRESS ─── */
+#scrollBar{position:fixed;top:0;left:0;height:1px;background:var(--gold);z-index:999;width:0;transition:width .1s}
+
+/* ─── NAV ─── */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:0 40px;height:64px;display:flex;align-items:center;justify-content:space-between;background:rgba(10,9,8,0.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.nav-logo{font-family:'Playfair Display',serif;font-size:18px;font-weight:400;letter-spacing:.04em;color:var(--text)}
+.nav-links{display:flex;gap:32px}
+.nav-links a{font-size:13px;color:var(--text2);letter-spacing:.04em;transition:color .15s}
+.nav-links a:hover{color:var(--text)}
+.nav-cta{padding:8px 20px;border-radius:100px;border:1px solid var(--border2);background:transparent;color:var(--text);font-size:13px;cursor:pointer;transition:all .15s;letter-spacing:.04em}
+.nav-cta:hover{background:var(--surface2);border-color:rgba(255,255,255,0.2)}
+.hamburger{display:none;background:none;border:none;cursor:pointer;flex-direction:column;gap:5px;padding:6px}
+.hamburger span{display:block;width:18px;height:1px;background:var(--text2)}
+.mobile-menu{display:none;position:fixed;top:64px;left:0;right:0;background:var(--bg2);border-bottom:1px solid var(--border);padding:20px 32px;flex-direction:column;gap:16px;z-index:99}
+.mobile-menu.open{display:flex}
+.mobile-menu a{font-size:15px;color:var(--text2)}
+
+/* ─── HERO ─── */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 32px 80px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-60%);width:700px;height:700px;background:radial-gradient(ellipse,rgba(201,168,76,.06) 0%,transparent 70%);pointer-events:none;border-radius:50%}
+.hero-eyebrow{font-size:11px;letter-spacing:.22em;color:var(--gold);text-transform:uppercase;margin-bottom:28px;opacity:.8}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(52px,8vw,96px);font-weight:400;line-height:1.05;letter-spacing:-.02em;max-width:820px;color:var(--text);margin-bottom:28px}
+.hero h1 em{font-style:italic;color:var(--text2)}
+.hero-sub{font-size:16px;color:var(--text2);max-width:480px;line-height:1.7;margin-bottom:52px;font-weight:300}
+.hero-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:72px}
+.btn-gold{padding:13px 28px;border-radius:100px;background:var(--gold);color:#0a0908;font-size:14px;font-weight:500;border:none;cursor:pointer;transition:all .18s;letter-spacing:.02em}
+.btn-gold:hover{background:var(--gold2);transform:translateY(-1px)}
+.btn-ghost{padding:13px 28px;border-radius:100px;background:transparent;color:var(--text2);font-size:14px;border:1px solid var(--border2);cursor:pointer;transition:all .18s;letter-spacing:.02em}
+.btn-ghost:hover{border-color:rgba(255,255,255,0.25);color:var(--text)}
+.scroll-hint{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--text3);font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+.scroll-line{width:1px;height:40px;background:linear-gradient(to bottom,var(--gold),transparent);animation:scrollPulse 2s ease-in-out infinite}
+@keyframes scrollPulse{0%,100%{opacity:.3;transform:scaleY(1)}50%{opacity:1;transform:scaleY(1.1)}}
+
+/* ─── SECTION SHARED ─── */
+.section-chapter{font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--text3);margin-bottom:16px;display:flex;align-items:center;gap:12px}
+.section-chapter::before{content:'';width:24px;height:1px;background:var(--text3)}
+.section-title{font-family:'Playfair Display',serif;font-size:clamp(28px,4vw,48px);font-weight:400;line-height:1.12;letter-spacing:-.02em;color:var(--text);margin-bottom:20px}
+.section-sub{font-size:15px;color:var(--text2);line-height:1.7;font-weight:300;max-width:480px}
+section{padding:120px 0}
+
+/* ─── CHAPTER 01 — CAPTURE ─── */
+.capture{background:var(--bg)}
+.capture-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-top:72px;border:1px solid var(--border);border-radius:var(--radius-xl);overflow:hidden}
+.capture-step{background:var(--surface);padding:48px 40px;position:relative;transition:background .2s}
+.capture-step:hover{background:var(--surface2)}
+.step-year{font-size:10px;letter-spacing:.2em;color:var(--gold);text-transform:uppercase;margin-bottom:24px;opacity:.8}
+.step-num{font-family:'Playfair Display',serif;font-size:40px;color:var(--border2);position:absolute;top:32px;right:36px;font-weight:400}
+.capture-step h3{font-family:'Playfair Display',serif;font-size:20px;font-weight:400;color:var(--text);margin-bottom:12px;line-height:1.3}
+.capture-step p{font-size:14px;color:var(--text2);line-height:1.65;font-weight:300}
+.step-icon{width:36px;height:36px;border-radius:8px;background:var(--gold-dim);display:flex;align-items:center;justify-content:center;font-size:16px;margin-bottom:20px;border:1px solid rgba(201,168,76,.2)}
+
+/* ─── CHAPTER 02 — UNLOCK ─── */
+.unlock{background:var(--bg2)}
+.unlock-inner{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.unlock-features{display:flex;flex-direction:column;gap:16px;margin-top:36px}
+.unlock-feature{display:flex;align-items:flex-start;gap:14px;padding:18px 20px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--surface);transition:border-color .2s}
+.unlock-feature:hover{border-color:var(--border2)}
+.feature-icon{font-size:18px;flex-shrink:0;margin-top:1px}
+.feature-text h4{font-size:14px;color:var(--text);margin-bottom:3px;font-weight:500}
+.feature-text p{font-size:13px;color:var(--text2);font-weight:300;line-height:1.5}
+.unlock-visual{position:relative}
+.vault-card-big{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);padding:36px;position:relative;overflow:hidden}
+.vault-card-big::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),transparent)}
+.vault-label{font-size:10px;letter-spacing:.2em;color:var(--text3);text-transform:uppercase;margin-bottom:8px}
+.vault-name{font-family:'Playfair Display',serif;font-size:22px;font-weight:400;color:var(--text);margin-bottom:20px}
+.vault-lock{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--gold-dim2);border:1px solid rgba(201,168,76,.12);border-radius:var(--radius-lg);margin-bottom:20px}
+.vault-lock-icon{font-size:20px}
+.vault-lock-text{font-size:13px;color:var(--text2);font-weight:300}
+.vault-lock-text strong{color:var(--gold);font-weight:400}
+.vault-preview-text{font-family:'Playfair Display',serif;font-size:14px;font-style:italic;color:var(--text2);line-height:1.7;border-left:1px solid var(--gold);padding-left:16px}
+.vault-media-row{display:flex;gap:8px;margin-top:20px}
+.vault-media-chip{padding:4px 12px;border:1px solid var(--border);border-radius:100px;font-size:11px;color:var(--text3);letter-spacing:.06em}
+.vault-countdown{margin-top:20px;padding-top:20px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.vault-countdown-num{font-family:'Playfair Display',serif;font-size:28px;color:var(--text);font-weight:400}
+.vault-countdown-label{font-size:10px;color:var(--text3);letter-spacing:.14em;text-transform:uppercase}
+
+/* ─── CHAPTER 03 — AI ─── */
+.ai-section{background:var(--bg3)}
+.ai-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:64px;border:1px solid var(--border);border-radius:var(--radius-xl);overflow:hidden}
+.ai-card{background:var(--surface);padding:40px 32px;transition:background .2s}
+.ai-card:hover{background:var(--surface2)}
+.ai-card-num{font-family:'Playfair Display',serif;font-size:11px;color:var(--gold);letter-spacing:.16em;margin-bottom:20px;opacity:.7}
+.ai-card h3{font-family:'Playfair Display',serif;font-size:18px;font-weight:400;color:var(--text);margin-bottom:10px;line-height:1.3}
+.ai-card p{font-size:13px;color:var(--text2);line-height:1.65;font-weight:300}
+.ai-demo-box{margin-top:64px;border:1px solid var(--border);border-radius:var(--radius-xl);overflow:hidden}
+.ai-demo-header{padding:16px 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;background:var(--surface)}
+.ai-demo-dot{width:8px;height:8px;border-radius:50%}
+.dot-r{background:#ff5f57}.dot-y{background:#febc2e}.dot-g{background:#28c840}
+.ai-demo-title{font-size:12px;color:var(--text3);letter-spacing:.1em;margin-left:6px}
+.ai-demo-body{padding:28px;background:var(--bg)}
+.ai-prompt-wrap{display:flex;gap:12px;align-items:flex-end}
+.ai-prompt{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 18px;color:var(--text);font-size:14px;font-family:'Playfair Display',serif;font-style:italic;resize:none;min-height:80px;outline:none;transition:border-color .15s;line-height:1.6}
+.ai-prompt::placeholder{color:var(--text3);font-style:italic}
+.ai-prompt:focus{border-color:rgba(201,168,76,.35)}
+.ai-run-btn{padding:12px 22px;background:var(--gold);color:#0a0908;border:none;border-radius:var(--radius-lg);font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;transition:all .15s;letter-spacing:.02em}
+.ai-run-btn:hover{background:var(--gold2)}
+.ai-output-box{margin-top:20px;padding:22px;background:var(--surface);border-radius:var(--radius-lg);border-left:2px solid var(--gold);font-family:'Playfair Display',serif;font-size:15px;font-style:italic;color:var(--text2);line-height:1.8;min-height:60px;transition:all .3s}
+
+/* ─── STATS ─── */
+.stats{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.stats-inner{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.stat-item{padding:56px 40px;border-right:1px solid var(--border);text-align:center}
+.stat-item:last-child{border-right:none}
+.stat-num{font-family:'Playfair Display',serif;font-size:42px;font-weight:400;color:var(--text);line-height:1;margin-bottom:8px}
+.stat-label{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--text3)}
+
+/* ─── TESTIMONIALS ─── */
+.testimonials{background:var(--bg);overflow:hidden}
+.test-track-outer{position:relative;margin-top:64px}
+.test-fade-l,.test-fade-r{position:absolute;top:0;bottom:0;width:120px;z-index:2;pointer-events:none}
+.test-fade-l{left:0;background:linear-gradient(to right,var(--bg),transparent)}
+.test-fade-r{right:0;background:linear-gradient(to left,var(--bg),transparent)}
+.test-track{display:flex;gap:16px;width:max-content;animation:scrollTest 44s linear infinite}
+.test-track:hover{animation-play-state:paused}
+@keyframes scrollTest{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.test-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);padding:32px;width:320px;flex-shrink:0;transition:border-color .2s}
+.test-card:hover{border-color:var(--border2)}
+.test-quote{font-family:'Playfair Display',serif;font-size:14px;font-style:italic;color:var(--text2);line-height:1.75;margin-bottom:24px}
+.test-author{display:flex;align-items:center;gap:12px}
+.test-avatar{width:36px;height:36px;border-radius:50%;background:var(--gold-dim);border:1px solid rgba(201,168,76,.2);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--gold);font-weight:500;flex-shrink:0}
+.test-name{font-size:13px;color:var(--text);font-weight:500}
+.test-role{font-size:11px;color:var(--text3);margin-top:1px}
+
+/* ─── PRICING ─── */
+.pricing{background:var(--bg2)}
+.pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:64px}
+.plan{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);padding:40px 32px;position:relative;transition:border-color .2s}
+.plan:hover{border-color:var(--border2)}
+.plan.featured{border-color:var(--gold);background:var(--surface2)}
+.plan-badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--gold);color:#0a0908;padding:3px 14px;border-radius:100px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;white-space:nowrap}
+.plan-name{font-size:11px;letter-spacing:.2em;color:var(--text3);text-transform:uppercase;margin-bottom:20px}
+.plan-price{font-family:'Playfair Display',serif;font-size:48px;font-weight:400;color:var(--text);margin-bottom:4px;line-height:1}
+.plan-price sup{font-size:20px;vertical-align:super;font-family:'Inter',sans-serif}
+.plan-period{font-size:13px;color:var(--text3);margin-bottom:6px}
+.plan-tagline{font-size:13px;color:var(--text2);font-style:italic;margin-bottom:28px;padding-bottom:28px;border-bottom:1px solid var(--border);font-family:'Playfair Display',serif}
+.plan-features{list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:32px}
+.plan-features li{font-size:13px;color:var(--text2);display:flex;align-items:center;gap:10px;font-weight:300}
+.plan-features li::before{content:'—';color:var(--gold);font-size:12px;flex-shrink:0}
+.plan-cta{width:100%;padding:12px;border-radius:100px;font-size:13px;cursor:pointer;letter-spacing:.04em;transition:all .18s}
+.plan-cta-outline{background:transparent;border:1px solid var(--border2);color:var(--text2)}
+.plan-cta-outline:hover{border-color:rgba(255,255,255,.25);color:var(--text)}
+.plan-cta-gold{background:var(--gold);border:none;color:#0a0908;font-weight:500}
+.plan-cta-gold:hover{background:var(--gold2)}
+
+/* ─── FAQ ─── */
+.faq{background:var(--bg)}
+.faq-list{margin-top:64px;border:1px solid var(--border);border-radius:var(--radius-xl);overflow:hidden}
+.faq-item{border-bottom:1px solid var(--border)}
+.faq-item:last-child{border-bottom:none}
+.faq-q{width:100%;padding:24px 32px;background:none;border:none;text-align:left;color:var(--text);font-family:'Playfair Display',serif;font-size:16px;font-weight:400;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;transition:background .15s}
+.faq-q:hover{background:var(--surface)}
+.faq-chevron{color:var(--text3);font-size:12px;flex-shrink:0;transition:transform .25s}
+.faq-item.open .faq-chevron{transform:rotate(180deg);color:var(--gold)}
+.faq-a{font-size:14px;color:var(--text2);font-weight:300;line-height:1.75;max-height:0;overflow:hidden;transition:max-height .3s ease,padding .3s ease;padding:0 32px}
+.faq-item.open .faq-a{max-height:200px;padding:0 32px 24px}
+
+/* ─── CAPSULE BUILDER ─── */
+.builder-section{background:var(--bg3)}
+.builder-wrap{margin-top:64px;border:1px solid var(--border);border-radius:var(--radius-xl);overflow:hidden}
+.builder-bar{background:var(--surface);padding:14px 24px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border)}
+.bar-dot{width:10px;height:10px;border-radius:50%}
+.builder-title{font-size:12px;color:var(--text3);letter-spacing:.1em;margin-left:4px}
+.builder-tabs{display:flex;gap:0;border-bottom:1px solid var(--border);background:var(--surface);overflow-x:auto}
+.btab{padding:13px 22px;background:none;border:none;font-size:13px;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;white-space:nowrap;letter-spacing:.03em}
+.btab.active{color:var(--gold);border-bottom-color:var(--gold)}
+.btab:hover:not(.active){color:var(--text2)}
+.builder-body{padding:36px 32px;background:var(--bg)}
+.tab-pane{display:none}
+.tab-pane.active{display:block}
+.flabel{display:block;font-size:11px;letter-spacing:.14em;color:var(--text3);text-transform:uppercase;margin-bottom:8px}
+.finput{width:100%;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);color:var(--text);font-size:14px;outline:none;transition:border-color .15s;font-family:'Inter',sans-serif}
+.finput:focus{border-color:rgba(201,168,76,.4)}
+.finput::placeholder{color:var(--text3)}
+.ftextarea{min-height:160px;resize:vertical;font-family:'Playfair Display',serif;font-style:italic;font-size:15px;line-height:1.7}
+.frow{margin-bottom:22px}
+.frow-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:22px}
+.upload-area{border:1px dashed rgba(255,255,255,.12);border-radius:var(--radius-xl);padding:52px 32px;text-align:center;cursor:pointer;transition:all .2s;background:var(--surface)}
+.upload-area:hover{border-color:rgba(201,168,76,.35);background:var(--surface2)}
+.upload-area input{display:none}
+.upload-icon{font-size:28px;margin-bottom:12px;opacity:.5}
+.upload-area h4{font-family:'Playfair Display',serif;font-size:16px;color:var(--text);margin-bottom:6px;font-weight:400}
+.upload-area p{font-size:13px;color:var(--text3);font-weight:300}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.thumb{width:60px;height:60px;border-radius:var(--radius);background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:18px;border:1px solid var(--border);overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.delivery-opts{display:flex;flex-direction:column;gap:10px}
+.delivery-opt{display:flex;align-items:flex-start;gap:14px;padding:16px 18px;border:1px solid var(--border);border-radius:var(--radius-lg);cursor:pointer;transition:border-color .15s}
+.delivery-opt:hover{border-color:var(--border2)}
+.delivery-opt input{accent-color:var(--gold);margin-top:2px;flex-shrink:0}
+.delivery-opt-text{font-size:14px;color:var(--text)}
+.delivery-opt-sub{font-size:12px;color:var(--text3);margin-top:2px;font-weight:300}
+.countdown-box{padding:20px 24px;background:var(--gold-dim2);border:1px solid rgba(201,168,76,.12);border-radius:var(--radius-xl);margin-bottom:22px;text-align:center;display:none}
+.countdown-box .cnum{font-family:'Playfair Display',serif;font-size:32px;color:var(--text)}
+.countdown-box .csub{font-size:11px;color:var(--text3);letter-spacing:.12em;text-transform:uppercase;margin-top:4px}
+.rec-list{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.rec-row{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg)}
+.rec-av{width:34px;height:34px;border-radius:50%;background:var(--gold-dim);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--gold);font-weight:500;flex-shrink:0}
+.rec-info{flex:1;min-width:0}
+.rec-name{font-size:14px;color:var(--text)}
+.rec-email{font-size:12px;color:var(--text3)}
+.rec-del{background:none;border:none;color:var(--text3);cursor:pointer;font-size:16px;padding:0 4px;transition:color .15s}
+.rec-del:hover{color:var(--text)}
+.add-rec-row{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
+.add-rec-btn{padding:12px 18px;background:var(--surface);border:1px dashed var(--border);border-radius:var(--radius-lg);color:var(--text3);font-size:13px;cursor:pointer;white-space:nowrap;transition:all .15s}
+.add-rec-btn:hover{border-color:var(--border2);color:var(--text2)}
+.builder-footer{padding:24px 32px;border-top:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.builder-hint{font-size:12px;color:var(--text3);display:flex;align-items:center;gap:6px}
+.seal-btn{padding:12px 28px;background:var(--gold);color:#0a0908;border:none;border-radius:100px;font-size:14px;font-weight:500;cursor:pointer;transition:all .18s;letter-spacing:.02em}
+.seal-btn:hover{background:var(--gold2);transform:translateY(-1px)}
+.ai-help-link{font-size:12px;color:var(--gold);background:none;border:none;cursor:pointer;opacity:.7;transition:opacity .15s}
+.ai-help-link:hover{opacity:1}
+
+/* ─── CTA SECTION ─── */
+.cta-section{background:var(--bg2);text-align:center;padding:140px 0;position:relative;overflow:hidden}
+.cta-section::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:600px;background:radial-gradient(circle,rgba(201,168,76,.05) 0%,transparent 65%);pointer-events:none;border-radius:50%}
+.cta-section h2{font-family:'Playfair Display',serif;font-size:clamp(36px,5vw,64px);font-weight:400;color:var(--text);margin-bottom:20px;line-height:1.1}
+.cta-section h2 em{font-style:italic;color:var(--text2)}
+.cta-section p{font-size:16px;color:var(--text2);margin-bottom:48px;font-weight:300;max-width:400px;margin-left:auto;margin-right:auto}
+.cta-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.cta-manifesto{font-size:13px;color:var(--text3);background:none;border:none;cursor:pointer;letter-spacing:.06em;transition:color .15s;text-decoration:underline;text-underline-offset:3px}
+.cta-manifesto:hover{color:var(--text2)}
+
+/* ─── FOOTER ─── */
+footer{background:#060504;border-top:1px solid var(--border);padding:72px 0 40px}
+.footer-inner{display:flex;gap:64px;flex-wrap:wrap;margin-bottom:64px}
+.footer-brand{flex:0 0 200px}
+.footer-brand .flogo{font-family:'Playfair Display',serif;font-size:16px;color:var(--text);margin-bottom:12px;letter-spacing:.04em}
+.footer-brand p{font-size:13px;color:var(--text3);line-height:1.65;font-weight:300}
+.footer-cols{flex:1;display:flex;gap:48px;flex-wrap:wrap}
+.fcol h5{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--text3);margin-bottom:16px}
+.fcol ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+.fcol li a{font-size:13px;color:rgba(240,236,228,.4);transition:color .15s;font-weight:300}
+.fcol li a:hover{color:var(--text2)}
+.footer-bottom{border-top:1px solid var(--border);padding-top:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.footer-bottom p{font-size:12px;color:var(--text3);font-weight:300}
+
+/* ─── MODALS ─── */
+.modal-ov{position:fixed;inset:0;background:rgba(6,5,4,.85);z-index:500;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(8px)}
+.modal-ov.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-xl);padding:44px;max-width:480px;width:100%;max-height:90vh;overflow-y:auto;position:relative;animation:mIn .2s ease}
+@keyframes mIn{from{opacity:0;transform:scale(.97) translateY(6px)}}
+.modal-x{position:absolute;top:16px;right:20px;background:none;border:none;font-size:22px;cursor:pointer;color:var(--text3);line-height:1;transition:color .15s}
+.modal-x:hover{color:var(--text)}
+.modal h3{font-family:'Playfair Display',serif;font-size:26px;font-weight:400;color:var(--text);margin-bottom:8px}
+.modal-sub{font-size:14px;color:var(--text2);margin-bottom:28px;font-weight:300}
+.auth-toggle{display:flex;background:var(--surface);border-radius:100px;padding:4px;margin-bottom:24px}
+.atab{flex:1;padding:8px 16px;border:none;border-radius:100px;background:transparent;font-size:13px;color:var(--text3);cursor:pointer;transition:all .15s;letter-spacing:.03em}
+.atab.active{background:var(--surface2);color:var(--text);border:1px solid var(--border2)}
+.social-btns{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.social-btn{display:flex;align-items:center;justify-content:center;gap:10px;padding:12px;border:1px solid var(--border2);border-radius:var(--radius-lg);background:var(--surface);color:var(--text2);font-size:13px;cursor:pointer;transition:all .15s}
+.social-btn:hover{background:var(--surface2);border-color:rgba(255,255,255,.18);color:var(--text)}
+.or-div{display:flex;align-items:center;gap:12px;color:var(--text3);font-size:12px;margin-bottom:16px}
+.or-div::before,.or-div::after{content:'';flex:1;height:1px;background:var(--border)}
+.modal-form{display:flex;flex-direction:column;gap:14px}
+.btn-full{width:100%;padding:13px;border-radius:100px;font-size:14px;cursor:pointer;letter-spacing:.02em;transition:all .18s}
+.btn-full-gold{background:var(--gold);color:#0a0908;border:none;font-weight:500}
+.btn-full-gold:hover{background:var(--gold2)}
+.modal-legal{font-size:11px;color:var(--text3);text-align:center;line-height:1.6}
+.modal-legal a{color:var(--text2);text-decoration:underline;text-underline-offset:2px}
+
+/* ─── SEAL ANIMATION ─── */
+#sealAnim{position:fixed;inset:0;background:var(--bg2);z-index:700;display:none;align-items:center;justify-content:center;flex-direction:column;gap:24px;text-align:center}
+#sealAnim.show{display:flex;animation:fadeIn .35s ease}
+@keyframes fadeIn{from{opacity:0}}
+.seal-circle{width:96px;height:96px;border-radius:50%;background:var(--gold-dim);border:1px solid rgba(201,168,76,.3);display:flex;align-items:center;justify-content:center;font-size:36px;animation:pop .5s cubic-bezier(0.34,1.56,0.64,1) .15s both}
+@keyframes pop{from{transform:scale(0)}}
+.seal-title{font-family:'Playfair Display',serif;font-size:28px;font-weight:400;color:var(--text);animation:riseIn .4s ease .4s both}
+.seal-sub{font-size:14px;color:var(--text2);font-weight:300;animation:riseIn .4s ease .55s both}
+@keyframes riseIn{from{opacity:0;transform:translateY(10px)}}
+
+/* ─── TOAST ─── */
+#toast{position:fixed;bottom:28px;right:28px;z-index:600;background:var(--surface2);border:1px solid var(--border2);color:var(--text);padding:14px 20px;border-radius:var(--radius-xl);font-size:13px;display:none;align-items:center;gap:10px;animation:toastIn .22s ease;max-width:340px;box-shadow:0 8px 32px rgba(0,0,0,.4)}
+#toast.show{display:flex}
+@keyframes toastIn{from{opacity:0;transform:translateY(6px)}}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:900px){
+  .capture-grid{grid-template-columns:1fr}
+  .unlock-inner{grid-template-columns:1fr;gap:48px}
+  .ai-grid{grid-template-columns:1fr}
+  .stats-inner{grid-template-columns:1fr 1fr}
+  .pricing-grid{grid-template-columns:1fr}
+  .plan.featured{order:-1}
+  nav{padding:0 20px}
+  .nav-links{display:none}
+  .hamburger{display:flex}
+  .frow-2{grid-template-columns:1fr}
+  .add-rec-row{grid-template-columns:1fr 1fr;grid-template-rows:auto auto}
+  .add-rec-row .add-rec-btn{grid-column:1/-1}
+  footer .footer-inner{flex-direction:column;gap:40px}
+  .footer-cols{gap:32px}
+}
+@media(max-width:600px){
+  .hero h1{font-size:44px}
+  .stats-inner{grid-template-columns:1fr 1fr}
+  .stat-item{padding:32px 20px}
+  section{padding:80px 0}
+  .container,.container-sm{padding:0 20px}
+  .modal{padding:28px 20px}
+}
+</style>
+</head>
+<body>
+
+<div id="scrollBar"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">DreamVault</a>
+  <div class="nav-links">
+    <a href="#capture">How it works</a>
+    <a href="#ai">AI</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#faq">FAQ</a>
+  </div>
+  <button class="hamburger" aria-label="Menu" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </button>
+  <button class="nav-cta" onclick="openModal('auth')">Start free</button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#capture" onclick="closeMenu()">How it works</a>
+  <a href="#ai" onclick="closeMenu()">AI</a>
+  <a href="#pricing" onclick="closeMenu()">Pricing</a>
+  <a href="#faq" onclick="closeMenu()">FAQ</a>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <span class="hero-eyebrow">Introducing DreamVault — Memory infrastructure for the future</span>
+  <h1 class="playfair">Send<em>Memories</em><br>Through Time</h1>
+  <p class="hero-sub">Seal letters, voice notes, videos, and AI-reconstructed moments inside a digital time capsule. Choose a future date. Let your future self — or someone you love — unlock it.</p>
+  <div class="hero-actions">
+    <button class="btn-gold" onclick="document.getElementById('builder').scrollIntoView({behavior:'smooth'})">Start Your Capsule</button>
+    <button class="btn-ghost" onclick="openModal('demo')">Watch Demo</button>
+  </div>
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    Scroll
+  </div>
+</section>
+
+<!-- CHAPTER 01 — CAPTURE -->
+<section class="capture" id="capture">
+  <div class="container">
+    <div class="section-chapter">Chapter 01</div>
+    <h2 class="section-title playfair">Capture Moments Forever</h2>
+    <p class="section-sub">Every artifact you upload becomes part of a story that grows with you, season after season.</p>
+    <div class="capture-grid">
+      <div class="capture-step">
+        <span class="step-num">01</span>
+        <div class="step-icon">📝</div>
+        <div class="step-year">Today</div>
+        <h3>Record the moment</h3>
+        <p>Letters, voice notes, photos, video. Drag, drop, done.</p>
+      </div>
+      <div class="capture-step">
+        <span class="step-num">02</span>
+        <div class="step-icon">✦</div>
+        <div class="step-year">2027</div>
+        <h3>AI weaves your story</h3>
+        <p>Our model stitches your fragments into a living narrative.</p>
+      </div>
+      <div class="capture-step">
+        <span class="step-num">03</span>
+        <div class="step-icon">🔓</div>
+        <div class="step-year">2035</div>
+        <h3>A door opens</h3>
+        <p>On your chosen date the vault unlocks — like it was waiting.</p>
+      </div>
+      <div class="capture-step">
+        <span class="step-num">04</span>
+        <div class="step-icon">🔐</div>
+        <div class="step-year">Always</div>
+        <h3>Encrypted forever</h3>
+        <p>End-to-end encrypted. Only you hold the key.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CHAPTER 02 — UNLOCK -->
+<section class="unlock" id="unlock">
+  <div class="container">
+    <div class="unlock-inner">
+      <div>
+        <div class="section-chapter">Chapter 02</div>
+        <h2 class="section-title playfair">Unlock in the Future</h2>
+        <p class="section-sub">Set a release date — your birthday in 2040, your child's graduation, the morning after a wedding — and DreamVault delivers the moment, exactly when it should land.</p>
+        <div class="unlock-features">
+          <div class="unlock-feature">
+            <span class="feature-icon">📅</span>
+            <div class="feature-text">
+              <h4>Schedule by date, event, or geofence</h4>
+              <p>Choose exactly when and how the vault opens.</p>
+            </div>
+          </div>
+          <div class="unlock-feature">
+            <span class="feature-icon">🔒</span>
+            <div class="feature-text">
+              <h4>Zero-knowledge encryption, always</h4>
+              <p>Your key. Your memories. Our servers never see plaintext.</p>
+            </div>
+          </div>
+          <div class="unlock-feature">
+            <span class="feature-icon">♾️</span>
+            <div class="feature-text">
+              <h4>Lifetime storage with redundancy</h4>
+              <p>Two independent archival partners. A recovery kit. Your future is covered.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="unlock-visual">
+        <div class="vault-card-big">
+          <div class="vault-label">To</div>
+          <div class="vault-name playfair">Hello, future you</div>
+          <div class="vault-lock">
+            <span class="vault-lock-icon">🔒</span>
+            <div class="vault-lock-text">Sealed until <strong>January 1, 2035</strong></div>
+          </div>
+          <div class="vault-preview-text playfair">"By the time you read this, the world will have changed in ways I can't imagine. I want you to remember exactly how it felt to be here, right now, in this moment…"</div>
+          <div class="vault-media-row">
+            <span class="vault-media-chip">Letter</span>
+            <span class="vault-media-chip">3 Photos</span>
+            <span class="vault-media-chip">Voice note</span>
+          </div>
+          <div class="vault-countdown">
+            <div>
+              <div class="vault-countdown-num playfair" id="heroCountdown">—</div>
+              <div class="vault-countdown-label">days remaining</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:11px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px">Encrypted</div>
+              <div style="font-size:11px;color:var(--gold);opacity:.8">AES-256</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CHAPTER 03 — AI -->
+<section class="ai-section" id="ai">
+  <div class="container">
+    <div class="section-chapter">Chapter 03</div>
+    <h2 class="section-title playfair">AI Memory Reconstruction</h2>
+    <p class="section-sub">Faded photos, blurry audio, half-remembered details. Our generative model rebuilds the texture of a moment so you can step inside it again.</p>
+    <div class="ai-grid">
+      <div class="ai-card">
+        <div class="ai-card-num">Neural Restoration</div>
+        <h3>Restore what time erased</h3>
+        <p>Upscale low-res memories. Restore audio. Stabilize ancient camcorder footage.</p>
+      </div>
+      <div class="ai-card">
+        <div class="ai-card-num">Voice Continuity</div>
+        <h3>Bring lost voices home</h3>
+        <p>Reconstruct lost recordings using ethically-trained voice models with your consent.</p>
+      </div>
+      <div class="ai-card">
+        <div class="ai-card-num">Story Synthesis</div>
+        <h3>Turn fragments into film</h3>
+        <p>Turn 20 scattered photos into a 90-second cinematic recap, narrated in your voice.</p>
+      </div>
+    </div>
+    <!-- AI writing demo -->
+    <div class="ai-demo-box">
+      <div class="ai-demo-header">
+        <div class="ai-demo-dot dot-r"></div>
+        <div class="ai-demo-dot dot-y"></div>
+        <div class="ai-demo-dot dot-g"></div>
+        <span class="ai-demo-title">DreamVault — AI Writing Companion</span>
+      </div>
+      <div class="ai-demo-body">
+        <div class="ai-prompt-wrap">
+          <textarea class="ai-prompt finput" id="aiIn" placeholder="Describe the memory or feeling you want to capture… e.g. 'I want to write to my son about the summer we spent by the lake.'" rows="3"></textarea>
+          <button class="ai-run-btn" onclick="runAI()">Generate ✦</button>
+        </div>
+        <div class="ai-output-box playfair" id="aiOut">Your AI-drafted opening will appear here. A starting point — your edits make it real.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stats-inner">
+    <div class="stat-item">
+      <div class="stat-num playfair">2.4M</div>
+      <div class="stat-label">Memories sealed</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num playfair">184</div>
+      <div class="stat-label">Countries reached</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num playfair">2087</div>
+      <div class="stat-label">Furthest unlock year</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num playfair">99.99%</div>
+      <div class="stat-label">Vault uptime</div>
+    </div>
+  </div>
+</div>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials" id="voices">
+  <div class="container">
+    <div class="section-chapter">Voices</div>
+    <h2 class="section-title playfair">Loved by people writing to tomorrow</h2>
+  </div>
+  <div class="test-track-outer">
+    <div class="test-fade-l"></div>
+    <div class="test-fade-r"></div>
+    <div class="test-track" id="testTrack"></div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="container">
+    <div class="section-chapter">Plans</div>
+    <h2 class="section-title playfair">A vault for every lifetime</h2>
+    <p class="section-sub">Start free. Upgrade when the story gets bigger.</p>
+    <div class="pricing-grid">
+      <div class="plan">
+        <div class="plan-name">Seedling</div>
+        <div class="plan-price playfair"><sup>$</sup>0</div>
+        <div class="plan-period">forever</div>
+        <div class="plan-tagline">For a single small capsule and a curious heart.</div>
+        <ul class="plan-features">
+          <li>1 capsule</li>
+          <li>Up to 500MB</li>
+          <li>Schedule up to 5 years</li>
+          <li>Standard encryption</li>
+        </ul>
+        <button class="plan-cta plan-cta-outline" onclick="openModal('signup')">Start free</button>
+      </div>
+      <div class="plan featured">
+        <div class="plan-badge">Most chosen</div>
+        <div class="plan-name">Lifetime</div>
+        <div class="plan-price playfair"><sup>$</sup>14</div>
+        <div class="plan-period">/ month</div>
+        <div class="plan-tagline">For families, founders, and anyone documenting a decade.</div>
+        <ul class="plan-features">
+          <li>Unlimited capsules</li>
+          <li>100GB media vault</li>
+          <li>AI reconstruction credits</li>
+          <li>Schedule up to 100 years</li>
+          <li>Multi-recipient unlocks</li>
+          <li>Priority restoration</li>
+        </ul>
+        <button class="plan-cta plan-cta-gold" onclick="openModal('signup')">Begin Lifetime</button>
+      </div>
+      <div class="plan">
+        <div class="plan-name">Legacy</div>
+        <div class="plan-price playfair"><sup>$</sup>2,400</div>
+        <div class="plan-period">one-time</div>
+        <div class="plan-tagline">A single payment. Memories preserved for generations.</div>
+        <ul class="plan-features">
+          <li>Everything in Lifetime</li>
+          <li>Generational handoff</li>
+          <li>Hardware vault key</li>
+          <li>White-glove archival</li>
+          <li>Family heir accounts</li>
+        </ul>
+        <button class="plan-cta plan-cta-outline" onclick="openModal('legacy')">Build Legacy</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CAPSULE BUILDER -->
+<section class="builder-section" id="builder">
+  <div class="container">
+    <div class="section-chapter">Build your capsule</div>
+    <h2 class="section-title playfair">Write a letter to the future</h2>
+    <p class="section-sub">Your first capsule is free. Three minutes to seal something that lasts.</p>
+    <div class="builder-wrap">
+      <div class="builder-bar">
+        <div class="bar-dot dot-r"></div>
+        <div class="bar-dot dot-y"></div>
+        <div class="bar-dot dot-g"></div>
+        <span class="builder-title">New Capsule — Untitled</span>
+      </div>
+      <div class="builder-tabs">
+        <button class="btab active" onclick="bTab('write',this)">✍️ Write</button>
+        <button class="btab" onclick="bTab('media',this)">📎 Media</button>
+        <button class="btab" onclick="bTab('schedule',this)">📅 Schedule</button>
+        <button class="btab" onclick="bTab('recipients',this)">👥 Recipients</button>
+      </div>
+      <div class="builder-body">
+        <!-- WRITE -->
+        <div class="tab-pane active" id="pane-write">
+          <div class="frow">
+            <label class="flabel">Capsule title</label>
+            <input class="finput" id="cap-title" type="text" placeholder="e.g. To my daughter on her 18th birthday" />
+          </div>
+          <div class="frow">
+            <label class="flabel">Your message</label>
+            <textarea class="finput ftextarea" id="cap-body" placeholder="Dear future me,&#10;&#10;I'm writing this on a quiet evening…"></textarea>
+            <div style="display:flex;justify-content:flex-end;margin-top:8px">
+              <button class="ai-help-link" onclick="aiHelp()">✦ AI writing help</button>
+            </div>
+          </div>
+          <div class="frow-2">
+            <div>
+              <label class="flabel">Mood</label>
+              <select class="finput">
+                <option value="">Choose a tone…</option>
+                <option>Hopeful</option><option>Reflective</option><option>Celebratory</option><option>Intimate</option><option>Playful</option>
+              </select>
+            </div>
+            <div>
+              <label class="flabel">Language</label>
+              <select class="finput">
+                <option>English</option><option>Spanish</option><option>French</option><option>German</option><option>Japanese</option><option>Portuguese</option><option>Hindi</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <!-- MEDIA -->
+        <div class="tab-pane" id="pane-media">
+          <div class="upload-area" onclick="document.getElementById('fileIn').click()">
+            <input type="file" id="fileIn" multiple accept="image/*,video/*,audio/*" onchange="handleFiles(this)">
+            <div class="upload-icon">📁</div>
+            <h4>Drop files here or click to browse</h4>
+            <p>Photos, video, voice notes · Up to 500 MB on the free plan</p>
+          </div>
+          <div class="thumbs" id="thumbs"></div>
+          <div style="margin-top:20px;padding:16px 20px;border:1px solid var(--border);border-radius:var(--radius-lg);">
+            <div class="flabel" style="margin-bottom:10px">Supported formats</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <span style="font-size:12px;padding:3px 12px;border:1px solid var(--border);border-radius:100px;color:var(--text3)">JPG / PNG / HEIC</span>
+              <span style="font-size:12px;padding:3px 12px;border:1px solid var(--border);border-radius:100px;color:var(--text3)">MP4 / MOV</span>
+              <span style="font-size:12px;padding:3px 12px;border:1px solid var(--border);border-radius:100px;color:var(--text3)">MP3 / WAV / M4A</span>
+              <span style="font-size:12px;padding:3px 12px;border:1px solid var(--border);border-radius:100px;color:var(--text3)">PDF</span>
+            </div>
+          </div>
+        </div>
+        <!-- SCHEDULE -->
+        <div class="tab-pane" id="pane-schedule">
+          <div class="frow">
+            <label class="flabel">Unlock date</label>
+            <input class="finput" id="unlockDate" type="date" onchange="updateCD()">
+          </div>
+          <div class="countdown-box" id="cdBox">
+            <div class="cnum playfair" id="cdNum">—</div>
+            <div class="csub" id="cdSub">days until unlock</div>
+          </div>
+          <div class="frow">
+            <label class="flabel" style="margin-bottom:14px">Delivery method</label>
+            <div class="delivery-opts">
+              <label class="delivery-opt">
+                <input type="radio" name="delivery" checked>
+                <div>
+                  <div class="delivery-opt-text">On a specific date</div>
+                  <div class="delivery-opt-sub">Unlocks exactly when the date arrives</div>
+                </div>
+              </label>
+              <label class="delivery-opt">
+                <input type="radio" name="delivery">
+                <div>
+                  <div class="delivery-opt-text">On a life event</div>
+                  <div class="delivery-opt-sub">Wedding, graduation, new job — you decide</div>
+                </div>
+              </label>
+              <label class="delivery-opt" style="opacity:.45;pointer-events:none">
+                <input type="radio" name="delivery" disabled>
+                <div>
+                  <div class="delivery-opt-text">When you arrive somewhere</div>
+                  <div class="delivery-opt-sub">Geofence unlock — Lifetime plan</div>
+                </div>
+              </label>
+            </div>
+          </div>
+        </div>
+        <!-- RECIPIENTS -->
+        <div class="tab-pane" id="pane-recipients">
+          <p style="font-size:14px;color:var(--text2);margin-bottom:20px;font-weight:300">Add people who receive this capsule when it unlocks. Leave empty to deliver only to yourself.</p>
+          <div class="rec-list" id="recList">
+            <div class="rec-row">
+              <div class="rec-av">YS</div>
+              <div class="rec-info"><div class="rec-name">You (default)</div><div class="rec-email">Always receives a copy</div></div>
+            </div>
+          </div>
+          <div class="add-rec-row">
+            <input class="finput" id="recName" type="text" placeholder="Full name">
+            <input class="finput" id="recEmail" type="email" placeholder="Email address">
+            <button class="add-rec-btn" onclick="addRec()">+ Add</button>
+          </div>
+          <div style="margin-top:20px;padding:14px 18px;border:1px solid var(--border);border-radius:var(--radius-lg);font-size:13px;color:var(--text3)">🔒 Recipients are notified only when the capsule unlocks — never before.</div>
+        </div>
+      </div>
+      <div class="builder-footer">
+        <div class="builder-hint">🔒 AES-256 · Zero-knowledge · Free forever</div>
+        <button class="seal-btn" onclick="seal()">Seal capsule →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq" id="faq">
+  <div class="container-sm">
+    <div class="section-chapter">Questions</div>
+    <h2 class="section-title playfair">Things you might be wondering</h2>
+    <div class="faq-list" id="faqList"></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="container">
+    <h2 class="playfair">Write a letter to your<br><em>future self</em> tonight.</h2>
+    <p>Three minutes. One sealed envelope. A delivery in 2035.</p>
+    <div class="cta-btns">
+      <button class="btn-gold" onclick="document.getElementById('builder').scrollIntoView({behavior:'smooth'})">Start your capsule</button>
+      <button class="cta-manifesto" onclick="toast('Manifesto coming soon…')">Read the manifesto</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="flogo playfair">DreamVault</div>
+        <p>A time capsule for the post-paper world. Crafted in Lisbon, Tokyo, and Brooklyn.</p>
+      </div>
+      <div class="footer-cols">
+        <div class="fcol">
+          <h5>Product</h5>
+          <ul>
+            <li><a href="#builder">Capsules</a></li>
+            <li><a href="#ai">AI Restore</a></li>
+            <li><a href="#pricing">Pricing</a></li>
+            <li><a href="#" onclick="toast('Roadmap coming soon!')">Roadmap</a></li>
+          </ul>
+        </div>
+        <div class="fcol">
+          <h5>Company</h5>
+          <ul>
+            <li><a href="#" onclick="toast('About page coming soon!')">About</a></li>
+            <li><a href="#" onclick="toast('Read the manifesto!')">Manifesto</a></li>
+            <li><a href="#" onclick="toast('We\'re hiring!')">Careers</a></li>
+            <li><a href="#" onclick="toast('Press kit available!')">Press</a></li>
+          </ul>
+        </div>
+        <div class="fcol">
+          <h5>Resources</h5>
+          <ul>
+            <li><a href="#" onclick="toast('Docs coming soon!')">Docs</a></li>
+            <li><a href="#" onclick="toast('Security docs')">Security</a></li>
+            <li><a href="#" onclick="toast('All systems operational ✓')">Status</a></li>
+            <li><a href="#" onclick="toast('API docs coming!')">API</a></li>
+          </ul>
+        </div>
+        <div class="fcol">
+          <h5>Legal</h5>
+          <ul>
+            <li><a href="#" onclick="toast('Privacy policy')">Privacy</a></li>
+            <li><a href="#" onclick="toast('Terms of service')">Terms</a></li>
+            <li><a href="#" onclick="toast('Cookie policy')">Cookies</a></li>
+            <li><a href="#" onclick="toast('Data processing agreement')">DPA</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 DreamVault Labs. Sealed with care. Some moments deserve to wait.</p>
+      <p>AES-256 · Zero-knowledge · 99.99% uptime</p>
+    </div>
+  </div>
+</footer>
+
+<!-- AUTH MODAL -->
+<div class="modal-ov" id="authModal" onclick="closeIfOv(event,'authModal')">
+  <div class="modal">
+    <button class="modal-x" onclick="closeModal('authModal')">×</button>
+    <h3 class="playfair" id="authTitle">Welcome back</h3>
+    <p class="modal-sub" id="authSub">Sign in to access your vault.</p>
+    <div class="auth-toggle">
+      <button class="atab active" onclick="setAuthTab('in',this)">Sign in</button>
+      <button class="atab" onclick="setAuthTab('up',this)">Create account</button>
+    </div>
+    <div class="social-btns">
+      <button class="social-btn" onclick="socialLogin('Google')">
+        <svg width="15" height="15" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Continue with Google
+      </button>
+      <button class="social-btn" onclick="socialLogin('Apple')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98l-.09.06c-.22.15-2.19 1.28-2.17 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.77M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+        Continue with Apple
+      </button>
+    </div>
+    <div class="or-div">or</div>
+    <div class="modal-form">
+      <div id="nameFieldWrap" style="display:none"><input class="finput" type="text" placeholder="Your name"></div>
+      <input class="finput" type="email" placeholder="Email address">
+      <input class="finput" type="password" placeholder="Password">
+      <button class="btn-full btn-full-gold" onclick="doAuth()">Sign in</button>
+    </div>
+    <p class="modal-legal" style="margin-top:16px">By continuing you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</p>
+  </div>
+</div>
+
+<!-- SIGNUP MODAL -->
+<div class="modal-ov" id="signupModal" onclick="closeIfOv(event,'signupModal')">
+  <div class="modal">
+    <button class="modal-x" onclick="closeModal('signupModal')">×</button>
+    <h3 class="playfair">Start your vault</h3>
+    <p class="modal-sub">Your first capsule is free. No card required.</p>
+    <div class="modal-form">
+      <input class="finput" type="text" placeholder="Your full name">
+      <input class="finput" type="email" placeholder="Email address">
+      <input class="finput" type="password" placeholder="Create a password">
+      <button class="btn-full btn-full-gold" onclick="doSignup()">Create my vault</button>
+    </div>
+    <p class="modal-legal" style="margin-top:16px">By continuing you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</p>
+  </div>
+</div>
+
+<!-- DEMO MODAL -->
+<div class="modal-ov" id="demoModal" onclick="closeIfOv(event,'demoModal')">
+  <div class="modal" style="max-width:600px">
+    <button class="modal-x" onclick="closeModal('demoModal')">×</button>
+    <h3 class="playfair">How DreamVault works</h3>
+    <p class="modal-sub">A 90-second walkthrough of sealing and unlocking your first capsule.</p>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;margin:24px 0;cursor:pointer" onclick="toast('Full video demo — coming soon!')">
+      <div style="text-align:center;color:var(--text2)">
+        <div style="font-size:44px;margin-bottom:10px">▶</div>
+        <div style="font-size:13px;color:var(--text3)">Play demo</div>
+      </div>
+    </div>
+    <button class="btn-full btn-full-gold" onclick="closeModal('demoModal');document.getElementById('builder').scrollIntoView({behavior:'smooth'})">Try it yourself — it's free</button>
+  </div>
+</div>
+
+<!-- LEGACY MODAL -->
+<div class="modal-ov" id="legacyModal" onclick="closeIfOv(event,'legacyModal')">
+  <div class="modal">
+    <button class="modal-x" onclick="closeModal('legacyModal')">×</button>
+    <h3 class="playfair">Legacy plan enquiry</h3>
+    <p class="modal-sub">White-glove archival for families, foundations, and institutions.</p>
+    <div class="modal-form">
+      <input class="finput" type="text" placeholder="Your full name">
+      <input class="finput" type="email" placeholder="Email address">
+      <select class="finput">
+        <option>Personal — for my family</option>
+        <option>Foundation or estate</option>
+        <option>Institution or library</option>
+        <option>Corporate archive</option>
+      </select>
+      <textarea class="finput" style="min-height:90px" placeholder="Tell us about the memories you want to preserve…"></textarea>
+      <button class="btn-full btn-full-gold" onclick="closeModal('legacyModal');toast('Enquiry sent — we\'ll be in touch within 24 hours ✦')">Send enquiry</button>
+    </div>
+  </div>
+</div>
+
+<!-- SEAL ANIMATION -->
+<div id="sealAnim">
+  <div class="seal-circle">🜲</div>
+  <div class="seal-title playfair">Capsule sealed.</div>
+  <div class="seal-sub">It will wait patiently until the day comes.</div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"><span>✦</span><span id="toastMsg"></span></div>
+
+<script>
+// DATA
+const testimonials=[
+  {q:"I cried sealing it. I'll cry again in 2042. DreamVault makes time feel kinder.",name:"Mira Chen",role:"Wrote a letter to her unborn daughter",i:"MC"},
+  {q:"The AI restoration brought my grandfather's voice back into our home. Unreal.",name:"Idris Okafor",role:"Documentary filmmaker",i:"IO"},
+  {q:"We sealed our wedding vows and our wildest dreams. Opening it in 10 years feels like a promise.",name:"Sofía Marín",role:"Newlywed",i:"SM"},
+  {q:"Apple-grade product. Disney-grade feelings. I've never said that about a piece of software.",name:"Theo Park",role:"Founder, Linea",i:"TP"},
+  {q:"Took my capsule to the ISS in spirit. Earth feels closer when memory is portable.",name:"Anya Volkova",role:"Astronaut, ESA",i:"AV"},
+  {q:"I recommend DreamVault to every client. It changes how people hold what's lost.",name:"Jules Bernard",role:"Grief counselor",i:"JB"},
+  {q:"Three years since I sealed it and I already can't wait. That anticipation itself is a gift.",name:"Priya Nair",role:"Mother of two",i:"PN"},
+  {q:"The writing companion helped me say what I'd been avoiding for years. I wept. Then I sealed it.",name:"Marcus Webb",role:"Author",i:"MW"},
+];
+const faqs=[
+  {q:"How is my data encrypted?",a:"DreamVault uses zero-knowledge AES-256 encryption. Your unlock key is derived on-device and never touches our servers in plaintext. We literally cannot read your capsule."},
+  {q:"What happens if DreamVault disappears?",a:"Every Lifetime and Legacy plan includes a redundancy clause with two independent archival partners and a printable recovery kit. Your capsule doesn't depend on us being around."},
+  {q:"Can I unlock a capsule early?",a:"Yes — you remain the owner. Early unlocks require multi-factor confirmation to protect future-you from present-you. We build in intentional friction."},
+  {q:"How does AI Reconstruction stay ethical?",a:"We only train voice and likeness models on media you upload, with explicit consent and fully revocable rights at any time. Your family's memories belong to your family."},
+  {q:"Can capsules be sent to other people?",a:"Yes. Add recipients with unlock conditions: a date, a location, an age threshold, or a life event. They won't know the capsule exists until it opens."},
+];
+const aiStarters=[
+  "Dear future me,\n\nI'm writing this on a quiet evening in 2026. The world feels both vast and somehow intimate — like I can hold it all in one breath. I want you to remember this stillness. The way the light falls at this hour, golden and unhurried, before the day finally lets go.\n\nThere's so much I hope for you…",
+  "To my son, when you read this,\n\nYou were seven the day I wrote these words. You were building something out of LEGO with a focus so absolute it made me hold my breath — I didn't want to break the spell of your concentration. I want you to carry that boy with you. That unselfconscious certainty.\n\nHere is what I most want you to know…",
+  "If you're reading this, the day has come.\n\nWhen I sealed this capsule I was sitting in the garden at dusk, the kind of evening that smells of warm earth and something sweet you can never quite name. I was thinking about everything I hoped would happen, and everything I was afraid to hope for.\n\nSome of it came true. Some of it didn't. Either way…",
+];
+
+// INIT
+document.addEventListener('DOMContentLoaded',()=>{
+  buildTestimonials();
+  buildFAQ();
+  setDefaultDate();
+  updateHeroCountdown();
+});
+
+// SCROLL
+window.addEventListener('scroll',()=>{
+  const s=document.documentElement.scrollHeight-window.innerHeight;
+  document.getElementById('scrollBar').style.width=Math.round(window.scrollY/s*100)+'%';
+});
+
+// HERO COUNTDOWN
+function updateHeroCountdown(){
+  const target=new Date('2035-01-01');
+  const diff=target-new Date();
+  const days=Math.floor(diff/86400000);
+  document.getElementById('heroCountdown').textContent=days.toLocaleString();
+}
+
+// TESTIMONIALS
+function buildTestimonials(){
+  const t=document.getElementById('testTrack');
+  const all=[...testimonials,...testimonials];
+  all.forEach(x=>{
+    const c=document.createElement('div');
+    c.className='test-card';
+    c.innerHTML=`<div class="test-quote playfair">"${x.q}"</div>
+    <div class="test-author">
+      <div class="test-av">${x.i}</div>
+      <div><div class="test-name">${x.name}</div><div class="test-role">${x.role}</div></div>
+    </div>`;
+    // fix class
+    c.querySelector('.test-av').className='test-avatar';
+    t.appendChild(c);
+  });
+}
+
+// FAQ
+function buildFAQ(){
+  const l=document.getElementById('faqList');
+  faqs.forEach((f,i)=>{
+    const el=document.createElement('div');
+    el.className='faq-item';
+    el.innerHTML=`<button class="faq-q playfair" onclick="toggleFAQ(${i})">${f.q}<span class="faq-chevron">▼</span></button><div class="faq-a">${f.a}</div>`;
+    l.appendChild(el);
+  });
+}
+function toggleFAQ(i){
+  document.querySelectorAll('.faq-item').forEach((el,j)=>{
+    if(j===i)el.classList.toggle('open');
+    else el.classList.remove('open');
+  });
+}
+
+// BUILDER TABS
+function bTab(name,btn){
+  document.querySelectorAll('.btab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.getElementById('pane-'+name).classList.add('active');
+}
+
+// DATE / COUNTDOWN
+function setDefaultDate(){
+  const d=new Date();d.setFullYear(d.getFullYear()+10);
+  const el=document.getElementById('unlockDate');
+  el.min=new Date(Date.now()+86400000).toISOString().split('T')[0];
+  el.value=d.toISOString().split('T')[0];
+  updateCD();
+}
+function updateCD(){
+  const v=document.getElementById('unlockDate').value;
+  const box=document.getElementById('cdBox');
+  if(!v){box.style.display='none';return;}
+  const diff=new Date(v)-new Date();
+  if(diff<=0){box.style.display='none';return;}
+  const days=Math.floor(diff/86400000);
+  const yrs=Math.floor(days/365);
+  const mos=Math.floor((days%365)/30);
+  box.style.display='block';
+  document.getElementById('cdNum').textContent=yrs>0?`${yrs}y ${mos}m`:`${days}`;
+  document.getElementById('cdSub').textContent=yrs>0?'years & months until unlock':'days until unlock';
+}
+
+// FILE UPLOAD
+function handleFiles(inp){
+  const p=document.getElementById('thumbs');
+  Array.from(inp.files).forEach(f=>{
+    const d=document.createElement('div');d.className='thumb';
+    if(f.type.startsWith('image/')){const img=document.createElement('img');img.src=URL.createObjectURL(f);d.appendChild(img);}
+    else if(f.type.startsWith('video/'))d.textContent='🎬';
+    else if(f.type.startsWith('audio/'))d.textContent='🎵';
+    else d.textContent='📄';
+    p.appendChild(d);
+  });
+  toast(`${inp.files.length} file${inp.files.length!==1?'s':''} added ✓`);
+}
+const ua=document.querySelector('.upload-area');
+if(ua){
+  ua.addEventListener('dragover',e=>{e.preventDefault();ua.style.borderColor='rgba(201,168,76,.4)';});
+  ua.addEventListener('dragleave',()=>{ua.style.borderColor='';});
+  ua.addEventListener('drop',e=>{e.preventDefault();ua.style.borderColor='';handleFiles({files:e.dataTransfer.files});});
+}
+
+// RECIPIENTS
+let recs=[];
+function addRec(){
+  const n=document.getElementById('recName').value.trim();
+  const e=document.getElementById('recEmail').value.trim();
+  if(!n||!e){toast('Enter a name and email');return;}
+  recs.push({n,e});renderRecs();
+  document.getElementById('recName').value='';document.getElementById('recEmail').value='';
+  toast(`${n} added ✓`);
+}
+function removeRec(i){recs.splice(i,1);renderRecs();}
+function renderRecs(){
+  const l=document.getElementById('recList');
+  l.innerHTML=`<div class="rec-row"><div class="rec-av">YS</div><div class="rec-info"><div class="rec-name">You (default)</div><div class="rec-email">Always receives a copy</div></div></div>`;
+  recs.forEach((r,i)=>{
+    const d=document.createElement('div');d.className='rec-row';
+    const initials=r.n.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    d.innerHTML=`<div class="rec-av">${initials}</div><div class="rec-info"><div class="rec-name">${r.n}</div><div class="rec-email">${r.e}</div></div><button class="rec-del" onclick="removeRec(${i})">×</button>`;
+    l.appendChild(d);
+  });
+}
+
+// AI HELP
+function aiHelp(){
+  const b=document.getElementById('cap-body');
+  if(b.value.trim()){toast('Enhancing your writing… ✨');setTimeout(()=>toast('Writing enhanced ✦'),1300);}
+  else{b.value=aiStarters[Math.floor(Math.random()*aiStarters.length)];toast('AI starter added — make it yours ✦');}
+}
+
+// AI DEMO
+async function runAI(){
+  const p=document.getElementById('aiIn').value.trim();
+  const o=document.getElementById('aiOut');
+  if(!p){toast('Describe the memory first');return;}
+  o.textContent='';
+  let loading=true;
+  const dots=['·','··','···'];let di=0;
+  const loadInt=setInterval(()=>{if(!loading)return;o.textContent=dots[di++%3];},400);
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-6',max_tokens:1000,
+        system:'You are the DreamVault writing companion. Help the user write a heartfelt opening for a digital time capsule letter. Write in first person, warm, literary, intimate tone — like a letter to someone deeply loved. Write 3–5 sentences forming a beautiful opening paragraph. Start mid-thought or with a scene, no "Dear X" greeting. Do not ask questions. Just write the prose.',
+        messages:[{role:'user',content:p}]
+      })
+    });
+    const d=await res.json();
+    loading=false;clearInterval(loadInt);
+    const text=d.content?.map(b=>b.text||'').join('')||aiStarters[0];
+    typewrite(o,text,20);
+  }catch(e){
+    loading=false;clearInterval(loadInt);
+    typewrite(o,aiStarters[Math.floor(Math.random()*aiStarters.length)],20);
+  }
+}
+function typewrite(el,text,speed){
+  el.textContent='';let i=0;
+  function t(){if(i<text.length){el.textContent+=text[i++];setTimeout(t,speed);}}t();
+}
+
+// SEAL
+function seal(){
+  const title=document.getElementById('cap-title').value.trim();
+  if(!title){toast('Give your capsule a title first');return;}
+  const a=document.getElementById('sealAnim');
+  a.classList.add('show');
+  setTimeout(()=>{a.classList.remove('show');toast('Capsule sealed and encrypted 🔒');},3200);
+}
+
+// NAV
+function toggleMenu(){document.getElementById('mobileMenu').classList.toggle('open');}
+function closeMenu(){document.getElementById('mobileMenu').classList.remove('open');}
+
+// MODALS
+function openModal(t){
+  if(t==='auth')document.getElementById('authModal').classList.add('open');
+  else if(t==='signup')document.getElementById('signupModal').classList.add('open');
+  else if(t==='demo')document.getElementById('demoModal').classList.add('open');
+  else if(t==='legacy')document.getElementById('legacyModal').classList.add('open');
+}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function closeIfOv(e,id){if(e.target===e.currentTarget)closeModal(id);}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')['authModal','signupModal','demoModal','legacyModal'].forEach(closeModal);});
+
+function setAuthTab(tab,btn){
+  document.querySelectorAll('.atab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const nf=document.getElementById('nameFieldWrap');
+  const title=document.getElementById('authTitle');
+  const sub=document.getElementById('authSub');
+  const cta=document.querySelector('#authModal .btn-full-gold');
+  if(tab==='up'){nf.style.display='block';title.textContent='Create your vault';sub.textContent='Your first capsule is free. No card required.';if(cta)cta.textContent='Create my vault';}
+  else{nf.style.display='none';title.textContent='Welcome back';sub.textContent='Sign in to access your vault.';if(cta)cta.textContent='Sign in';}
+}
+function doAuth(){closeModal('authModal');toast('Signed in — welcome to your vault ✦');}
+function doSignup(){closeModal('signupModal');toast('Vault created! Your first capsule awaits ✦');}
+function socialLogin(p){closeModal('authModal');toast(`Signed in with ${p} ✦`);}
+
+// TOAST
+let toastT;
+function toast(msg){
+  const el=document.getElementById('toast');
+  document.getElementById('toastMsg').textContent=msg;
+  el.classList.add('show');clearTimeout(toastT);
+  toastT=setTimeout(()=>el.classList.remove('show'),3600);
+}
+</script>
+</body>
+</html>
