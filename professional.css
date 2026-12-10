@@ -1,0 +1,5 @@
+:root{--bg:#f7f9fc;--bg2:#eef3f7;--bg3:#e7edf4;--surface:#ffffff;--surface2:#f1f5f9;--border:#dbe4ec;--border2:#c3d3e0;--text:#1f2933;--text2:#4f6072;--text3:#7b8b9a;--gold:#0f766e;--gold2:#0b5c56;--gold-dim:rgba(15,118,110,.12);--gold-dim2:rgba(15,118,110,.06)}
+body{color:var(--text)}nav{background:rgba(247,249,252,.94)!important;border-bottom:1px solid var(--border)}
+button,a{color:inherit}.container,.container-sm{color:var(--text)}
+input,textarea,select{color:var(--text);background:#fff;border-color:var(--border)}
+::selection{background:#cfe6e2;color:#12324f}
