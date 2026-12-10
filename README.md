@@ -15,7 +15,7 @@
 
 ## 🚀 Live Demo
 
-Live URL: _pending deployment_
+🚀 **Live:** https://dreamvault-malikshanbasha06-7663.vercel.app
 
 ## 🧱 Tech Stack
 
